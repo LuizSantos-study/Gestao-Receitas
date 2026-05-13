@@ -1,5 +1,6 @@
 package cs.back.gestaoreceitas.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -17,49 +18,47 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import java.util.List;
-import java.time.LocalDateTime;package cs.back.gestaoreceitas.entity;
-
-import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
-import org.hibernate.mapping.List;
-
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
-@Table(uniqueConstraints = @UniqueConstraint(columnNames = "nome")) // RN01
+@Table(uniqueConstraints = @UniqueConstraint(columnNames = "nome"))
 public class Receitas {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
 
-    @NotBlank
-    @Size(min = 3, message = "Nome deve ter no mínimo 3 caracteres")
+    @NotBlank(message = "Nome e obrigatorio")
+    @Size(min = 3, message = "Nome deve ter no minimo 3 caracteres")
     @Column(unique = true, nullable = false)
     private String nome;
 
-    @NotNull
+    @NotNull(message = "Categoria e obrigatoria")
     @Enumerated(EnumType.STRING)
     private EnumCategoria categoria;
 
-    @NotNull
-    @Min(value = 1, message = "Tempo de preparo mínimo é 1 minuto")
+    @NotNull(message = "Tempo de preparo e obrigatorio")
+    @Min(value = 1, message = "Tempo de preparo minimo e 1 minuto")
     private Integer tempoPreparo;
 
-    @NotNull
-    @Min(value = 1, message = "Porções mínimo é 1")
+    @NotNull(message = "Porcoes e obrigatorio")
+    @Min(value = 1, message = "Porcoes minimo e 1")
     private Integer porcoes;
 
-    @NotNull
+    @NotNull(message = "Ingredientes sao obrigatorios")
     @Size(min = 1, message = "Informe pelo menos 1 ingrediente")
     @ElementCollection
-    @CollectionTable(name = "recipe_ingredientes", joinColumns = @JoinColumn(name = "recipe_id"))
+    @CollectionTable(
+            name = "receita_ingredientes",
+            joinColumns = @JoinColumn(name = "receita_id")
+    )
     @Column(name = "ingrediente")
-    private List<@NotBlank String> ingredientes;
+    private List<String> ingredientes;
 
-    @NotBlank
-    @Size(min = 10, message = "Modo de preparo deve ter no mínimo 10 caracteres")
+    @NotBlank(message = "Modo de preparo e obrigatorio")
+    @Size(min = 10, message = "Modo de preparo deve ter no minimo 10 caracteres")
     @Column(columnDefinition = "TEXT")
     private String modoPreparo;
 
@@ -68,6 +67,30 @@ public class Receitas {
 
     @PrePersist
     protected void onCreate() {
-        this.dataCadastro = LocalDateTime.now(); // RN02
+        this.dataCadastro = LocalDateTime.now();
     }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+
+    public EnumCategoria getCategoria() { return categoria; }
+    public void setCategoria(EnumCategoria categoria) { this.categoria = categoria; }
+
+    public Integer getTempoPreparo() { return tempoPreparo; }
+    public void setTempoPreparo(Integer tempoPreparo) { this.tempoPreparo = tempoPreparo; }
+
+    public Integer getPorcoes() { return porcoes; }
+    public void setPorcoes(Integer porcoes) { this.porcoes = porcoes; }
+
+    public List<String> getIngredientes() { return ingredientes; }
+    public void setIngredientes(List<String> ingredientes) { this.ingredientes = ingredientes; }
+
+    public String getModoPreparo() { return modoPreparo; }
+    public void setModoPreparo(String modoPreparo) { this.modoPreparo = modoPreparo; }
+
+    public LocalDateTime getDataCadastro() { return dataCadastro; }
+    public void setDataCadastro(LocalDateTime dataCadastro) { this.dataCadastro = dataCadastro; }
 }
